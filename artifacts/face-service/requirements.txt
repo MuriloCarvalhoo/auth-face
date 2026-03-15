@@ -1,0 +1,6 @@
+flask==3.1.0
+deepface==0.0.93
+tf-keras
+numpy
+pillow
+werkzeug

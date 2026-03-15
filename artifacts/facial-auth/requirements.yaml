@@ -1,0 +1,10 @@
+packages:
+  "framer-motion": "For premium page transitions, scanning overlays, and micro-interactions"
+  "react-webcam": "Robust webcam hook for React"
+  "@mediapipe/tasks-vision": "For client-side face landmark detection (Eye Aspect Ratio / liveness)"
+  "zustand": "For lightweight global auth state (JWT storage)"
+
+notes:
+  - Using @mediapipe/tasks-vision loaded from CDN for WASM models to ensure compatibility
+  - Auth token is stored in Zustand (localStorage) and passed to API hooks via request headers
+  - UI is completely in Portuguese (Brazil) as requested

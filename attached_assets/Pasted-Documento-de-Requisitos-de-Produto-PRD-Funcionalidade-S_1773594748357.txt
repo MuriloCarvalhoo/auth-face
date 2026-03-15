@@ -1,0 +1,42 @@
+Documento de Requisitos de Produto (PRD)
+Funcionalidade: Sistema de Cadastro e Login por Biometria Facial (Web)
+Status: Em planejamento
+1. Visão Geral
+Implementar um sistema de autenticação sem senha (passwordless) utilizando biometria facial diretamente no navegador (Web). O sistema deve garantir que cada usuário possua apenas uma conta (prevenção de duplicidade) e deve ser resistente a fraudes simples (uso de fotos estáticas), utilizando uma arquitetura de baixo custo com tecnologias Open Source.
+2. Objetivos
+• Segurança: Substituir o uso de senhas vulneráveis por autenticação facial.
+• Prevenção de Fraudes: Impedir que a mesma pessoa crie múltiplas contas no sistema (Deduplicação).
+• Eficiência de Custos: Processar a "prova de vida" (liveness) no lado do cliente (navegador) para poupar banda e processamento do servidor.
+• Conformidade: Garantir que os dados biométricos não sejam armazenados como imagens, mas sim como vetores matemáticos (hashes/embeddings).
+3. Fluxo do Usuário (User Flow)
+3.1. Fluxo de Cadastro (Sign Up)
+1. O usuário acessa a página de cadastro e concede permissão de uso da webcam.
+2. A interface exibe a câmera em tempo real e solicita uma ação de prova de vida (ex: "Pisque os olhos para confirmar").
+3. O sistema detecta a ação localmente. Ao confirmar o piscar de olhos, captura um único frame (foto) de alta qualidade.
+4. A imagem é enviada ao servidor.
+5. O servidor vetoriza o rosto e verifica no banco de dados se aquele vetor já existe (margem de similaridade > 95%).
+6. Se existir: O cadastro é bloqueado com a mensagem "Usuário já cadastrado".
+7. Se não existir: O vetor é salvo no banco atrelado aos dados do novo usuário, e a conta é criada.
+3.2. Fluxo de Login (Sign In)
+1. O usuário acessa a página de login e permite o uso da webcam.
+2. O sistema solicita a mesma prova de vida (ex: piscar os olhos).
+3. Após a detecção do movimento, uma foto é capturada e enviada ao servidor.
+4. O servidor vetoriza a imagem recebida e faz uma busca no banco de dados.
+5. Se encontrar uma correspondência: O servidor gera um token de sessão (JWT) e o usuário é logado com sucesso.
+6. Se não encontrar: O acesso é negado.
+4. Escopo Técnico e Stack Tecnológico
+A arquitetura será dividida em duas camadas para otimização de recursos:
+Frontend (Client-Side / Web)
+• Responsabilidade: Captura de vídeo, detecção de face em tempo real, prova de vida (Liveness) e extração da imagem.
+• Tecnologia: Javascript + MediaPipe Face Mesh (Google).
+• Lógica de Liveness: Cálculo do EAR (Eye Aspect Ratio) para detectar o fechamento e abertura das pálpebras, garantindo que é uma pessoa real interagindo antes de bater a foto.
+Backend (Server-Side)
+• Responsabilidade: Receber a imagem estática via API, converter o rosto em um vetor matemático (Embedding) e realizar a comparação (Deduplicação/Login).
+• Tecnologia API: Python (FastAPI ou Flask).
+• Tecnologia de Biometria: Biblioteca DeepFace (Open Source).
+• Banco de Dados: PostgreSQL com a extensão pgvector para indexação e busca ultrarrápida de vetores por similaridade (distância de cosseno).
+5. Requisitos Não Funcionais (Regras de Negócio)
+• Privacidade e LGPD: O sistema NÃO deve salvar as fotos dos usuários no servidor ou no banco de dados em nenhuma hipótese. Após a extração do vetor matemático (Embedding), a imagem recebida na API deve ser descartada da memória imediatamente.
+• Performance: O reconhecimento facial no backend e a consulta no banco de dados devem ocorrer em menos de 2 segundos para não prejudicar a experiência do usuário.
+• Fallback (Plano B): Caso a câmera falhe ou o ambiente esteja muito escuro, o sistema deve oferecer uma alternativa de login temporária (ex: envio de link mágico para o e-mail cadastrado).
+Este documento já serve como uma excelente base para entregar aos desenvolvedores. Você gostaria que eu quebrasse esse PRD em Tarefas/User Stories prontas para você colocar no Jira, Trello ou Github Projects?
