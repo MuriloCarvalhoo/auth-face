@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import {
   RegisterUserBody,
   LoginUserBody,
-  MagicLinkRequest,
+  RequestMagicLinkBody,
   VerifyMagicLinkQueryParams,
 } from "@workspace/api-zod";
 import jwt from "jsonwebtoken";
@@ -221,7 +221,7 @@ router.post("/login", async (req: Request, res: Response) => {
 });
 
 router.post("/magic-link", async (req: Request, res: Response) => {
-  const parsed = MagicLinkRequest.safeParse(req.body);
+  const parsed = RequestMagicLinkBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "validation_error", message: parsed.error.message });
     return;
